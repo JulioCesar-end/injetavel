@@ -16,17 +16,19 @@ public:
 
 private:
     bool IsMinecraftClient(DWORD pid, ClientInfo& outInfo);
+    bool IsLunarClientJava(DWORD pid, const std::string& processPath);
     std::string GetProcessName(HANDLE hProcess);
     std::string GetModulePath(HANDLE hProcess);
+    std::string GetProcessCommandLine(DWORD pid);
     bool EnableDebugPrivilege();
 
-    std::vector<std::string> m_KnownClients = {
+    std::vector<std::string> m_JavaProcesses = {
         "javaw.exe",
-        "java.exe",
+        "java.exe"
+    };
+    
+    std::vector<std::string> m_OtherClients = {
         "badlion.exe",
-        "lunarclient.exe",
-        "Lunar Client",
-        "Lunar Client.exe",
         "feather.exe",
         "minecraft.exe",
         "LaunchWrapper.exe"

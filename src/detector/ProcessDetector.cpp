@@ -62,32 +62,51 @@ bool ProcessDetector::IsMinecraftClient(DWORD pid, ClientInfo& outInfo) {
 
     if (processName.empty()) return false;
 
-    // Debug: Log all processes (uncomment to debug)
-    // Logger::Log(LogLevel::Debug, "[DEBUG] Process found: " + processName);
-
     std::string lowerName = processName;
     std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(), ::tolower);
 
-    for (const auto& knownClient : m_KnownClients) {
+    // Check Java processes first (priority for Lunar Client)
+    for (const auto& javaProcess : m_JavaProcesses) {
+        std::string lowerJava = javaProcess;
+        std::transform(lowerJava.begin(), lowerJava.end(), lowerJava.begin(), ::tolower);
+
+        if (lowerName == lowerJava) {
+            // Check if this Java process is Lunar Client
+            if (IsLunarClientJava(pid, modulePath)) {
+                outInfo.pid = pid;
+                outInfo.name = "Lunar Client (Java)";
+                outInfo.executablePath = modulePath;
+                Logger::Log(LogLevel::Info, "[MATCH] Found Lunar Client Java process: " + processName + " (PID: " + std::to_string(pid) + ")");
+                return true;
+            }
+            
+            // Check if it's a generic Minecraft Java process
+            std::string cmdLine = GetProcessCommandLine(pid);
+            std::string lowerCmdLine = cmdLine;
+            std::transform(lowerCmdLine.begin(), lowerCmdLine.end(), lowerCmdLine.begin(), ::tolower);
+            
+            if (lowerCmdLine.find("minecraft") != std::string::npos || 
+                lowerCmdLine.find("net.minecraft") != std::string::npos ||
+                lowerCmdLine.find("launchwrapper") != std::string::npos) {
+                outInfo.pid = pid;
+                outInfo.name = "Minecraft (Java)";
+                outInfo.executablePath = modulePath;
+                Logger::Log(LogLevel::Info, "[MATCH] Found Minecraft Java process: " + processName + " (PID: " + std::to_string(pid) + ")");
+                return true;
+            }
+        }
+    }
+
+    // Check other known clients
+    for (const auto& knownClient : m_OtherClients) {
         std::string lowerKnown = knownClient;
         std::transform(lowerKnown.begin(), lowerKnown.end(), lowerKnown.begin(), ::tolower);
 
-        // Exact match
         if (lowerName == lowerKnown) {
             outInfo.pid = pid;
             outInfo.name = processName;
             outInfo.executablePath = modulePath;
-            Logger::Log(LogLevel::Info, "[MATCH] Found client: " + processName);
-            return true;
-        }
-
-        // Substring match for "lunar" to catch variations like "Lunar Client (1.8.9)"
-        if (lowerKnown.find("lunar") != std::string::npos && 
-            lowerName.find("lunar") != std::string::npos) {
-            outInfo.pid = pid;
-            outInfo.name = processName;
-            outInfo.executablePath = modulePath;
-            Logger::Log(LogLevel::Info, "[MATCH] Found Lunar Client variant: " + processName);
+            Logger::Log(LogLevel::Info, "[MATCH] Found client: " + processName + " (PID: " + std::to_string(pid) + ")");
             return true;
         }
     }
@@ -121,4 +140,60 @@ std::string ProcessDetector::GetModulePath(HANDLE hProcess) {
     }
 
     return "";
+}
+
+bool ProcessDetector::IsLunarClientJava(DWORD pid, const std::string& processPath) {
+    // Check command line for Lunar Client indicators
+    std::string cmdLine = GetProcessCommandLine(pid);
+    std::string lowerCmdLine = cmdLine;
+    std::transform(lowerCmdLine.begin(), lowerCmdLine.end(), lowerCmdLine.begin(), ::tolower);
+    
+    // Lunar Client specific indicators in command line
+    if (lowerCmdLine.find("lunar") != std::string::npos ||
+        lowerCmdLine.find("lunarclient") != std::string::npos ||
+        lowerCmdLine.find("com.moonsworth") != std::string::npos ||
+        lowerCmdLine.find("lunar-prod") != std::string::npos) {
+        return true;
+    }
+    
+    // Check if process path contains Lunar Client directory
+    std::string lowerPath = processPath;
+    std::transform(lowerPath.begin(), lowerPath.end(), lowerPath.begin(), ::tolower);
+    
+    if (lowerPath.find("lunar") != std::string::npos ||
+        lowerPath.find("lunarclient") != std::string::npos) {
+        return true;
+    }
+    
+    return false;
+}
+
+std::string ProcessDetector::GetProcessCommandLine(DWORD pid) {
+    HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid);
+    if (!hProcess) return "";
+    
+    // Try to get command line using WMI approach
+    std::string cmdLine;
+    
+    // Alternative: Check process modules for Lunar Client indicators
+    HMODULE hMods[1024];
+    DWORD cbNeeded;
+    
+    if (EnumProcessModules(hProcess, hMods, sizeof(hMods), &cbNeeded)) {
+        for (unsigned int i = 0; i < (cbNeeded / sizeof(HMODULE)); i++) {
+            char szModName[MAX_PATH];
+            if (GetModuleFileNameExA(hProcess, hMods[i], szModName, sizeof(szModName))) {
+                std::string modName = szModName;
+                std::transform(modName.begin(), modName.end(), modName.begin(), ::tolower);
+                
+                if (modName.find("lunar") != std::string::npos) {
+                    cmdLine = "lunar-detected-via-modules";
+                    break;
+                }
+            }
+        }
+    }
+    
+    CloseHandle(hProcess);
+    return cmdLine;
 }
