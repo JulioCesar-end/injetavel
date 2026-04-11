@@ -71,27 +71,58 @@ bool ProcessDetector::IsMinecraftClient(DWORD pid, ClientInfo& outInfo) {
         std::transform(lowerJava.begin(), lowerJava.end(), lowerJava.begin(), ::tolower);
 
         if (lowerName == lowerJava) {
-            // Check if this Java process is Lunar Client
-            if (IsLunarClientJava(pid, modulePath)) {
-                outInfo.pid = pid;
-                outInfo.name = "Lunar Client (Java)";
-                outInfo.executablePath = modulePath;
-                Logger::Log(LogLevel::Info, "[MATCH] Found Lunar Client Java process: " + processName + " (PID: " + std::to_string(pid) + ")");
-                return true;
-            }
-            
-            // Check if it's a generic Minecraft Java process
+            // Check if this Java process is running Minecraft
+            std::string windowTitle = GetWindowTitle(pid);
             std::string cmdLine = GetProcessCommandLine(pid);
+            std::string lowerTitle = windowTitle;
             std::string lowerCmdLine = cmdLine;
+            std::transform(lowerTitle.begin(), lowerTitle.end(), lowerTitle.begin(), ::tolower);
             std::transform(lowerCmdLine.begin(), lowerCmdLine.end(), lowerCmdLine.begin(), ::tolower);
             
-            if (lowerCmdLine.find("minecraft") != std::string::npos || 
+            // Check if it's any Minecraft client (not just Lunar)
+            bool isMinecraft = false;
+            std::string clientType = "Unknown Minecraft";
+            
+            // Check window title for any Minecraft indicators
+            if (lowerTitle.find("minecraft") != std::string::npos ||
+                lowerTitle.find("lunar") != std::string::npos ||
+                lowerTitle.find("badlion") != std::string::npos ||
+                lowerTitle.find("feather") != std::string::npos ||
+                lowerTitle.find("pvp") != std::string::npos ||
+                lowerTitle.find("client") != std::string::npos) {
+                isMinecraft = true;
+                clientType = windowTitle.empty() ? "Minecraft Client" : windowTitle;
+            }
+            
+            // Check command line for Minecraft indicators
+            if (!isMinecraft && (lowerCmdLine.find("minecraft") != std::string::npos ||
                 lowerCmdLine.find("net.minecraft") != std::string::npos ||
-                lowerCmdLine.find("launchwrapper") != std::string::npos) {
+                lowerCmdLine.find("launchwrapper") != std::string::npos ||
+                lowerCmdLine.find("forge") != std::string::npos ||
+                lowerCmdLine.find("fabric") != std::string::npos)) {
+                isMinecraft = true;
+                clientType = "Minecraft (Java)";
+            }
+            
+            // Check process path for Minecraft indicators
+            if (!isMinecraft) {
+                std::string lowerPath = modulePath;
+                std::transform(lowerPath.begin(), lowerPath.end(), lowerPath.begin(), ::tolower);
+                
+                if (lowerPath.find("minecraft") != std::string::npos ||
+                    lowerPath.find("lunar") != std::string::npos ||
+                    lowerPath.find("badlion") != std::string::npos ||
+                    lowerPath.find("feather") != std::string::npos) {
+                    isMinecraft = true;
+                    clientType = "Minecraft Client";
+                }
+            }
+            
+            if (isMinecraft) {
                 outInfo.pid = pid;
-                outInfo.name = "Minecraft (Java)";
+                outInfo.name = clientType;
                 outInfo.executablePath = modulePath;
-                Logger::Log(LogLevel::Info, "[MATCH] Found Minecraft Java process: " + processName + " (PID: " + std::to_string(pid) + ")");
+                Logger::Log(LogLevel::Info, "[MATCH] Found Minecraft client: " + clientType + " (PID: " + std::to_string(pid) + ")");
                 return true;
             }
         }

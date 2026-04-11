@@ -1,4 +1,5 @@
 C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/Injector.dir
+C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/AutoInjector.dir
 C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/ClientDLL.dir
 C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/INSTALL.dir
 C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/ALL_BUILD.dir

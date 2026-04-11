@@ -1,0 +1,87 @@
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║                 DOIS EXECUTÁVEIS CRIADOS                       ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+📦 ARQUIVOS GERADOS:
+
+🔧 auto_injector.exe (73 KB) ← NOVO! Executável standalone
+🔧 injector.exe      (75 KB) ← Console tradicional  
+🔧 client.dll        (56 KB) ← DLL para injeção
+
+═══════════════════════════════════════════════════════════════════
+
+🎯 AUTO_INJECTOR.EXE (RECOMENDADO):
+
+✅ Executável standalone (.exe)
+✅ Injeta em QUALQUER cliente Minecraft (não só Lunar)
+✅ Loop automático a cada 5 segundos
+✅ Interface com janela própria
+✅ Não precisa de .bat
+
+COMO USAR:
+1. Clique direito em auto_injector.exe
+2. "Executar como Administrador"
+3. Deixe rodando
+4. Abra qualquer cliente Minecraft
+5. Injeção automática!
+
+═══════════════════════════════════════════════════════════════════
+
+🖥️ INJECTOR.EXE (CONSOLE):
+
+✅ Versão console tradicional
+✅ Injeta em QUALQUER cliente Minecraft
+✅ Loop automático a cada 5 segundos
+✅ Roda no terminal/cmd
+
+COMO USAR:
+1. Abra cmd como Administrador
+2. cd C:\Users\pvpze\Desktop\injetavel\build\Release
+3. injector.exe
+4. Deixe rodando
+
+═══════════════════════════════════════════════════════════════════
+
+🎮 CLIENTES DETECTADOS AUTOMATICAMENTE:
+
+✅ Lunar Client (qualquer versão)
+✅ Badlion Client  
+✅ Feather Client
+✅ Vanilla Minecraft
+✅ Forge/Fabric
+✅ Qualquer cliente com "Minecraft" no título
+✅ Qualquer processo Java rodando Minecraft
+
+🔍 DETECÇÃO INTELIGENTE:
+
+1. Procura processos javaw.exe/java.exe
+2. Verifica título da janela
+3. Verifica linha de comando
+4. Verifica caminho do executável
+5. Se encontrar indicadores de Minecraft → INJETA
+
+⚠️ IMPORTANTE:
+
+- Execute SEMPRE como Administrador
+- client.dll deve estar na mesma pasta
+- Funciona com qualquer cliente Minecraft
+- Não precisa ser especificamente Lunar Client
+
+═══════════════════════════════════════════════════════════════════
+
+🚀 TESTE AGORA:
+
+Opção 1 (Recomendada):
+- Clique direito em auto_injector.exe → Executar como Admin
+
+Opção 2 (Console):  
+- Execute injector.exe no terminal
+
+═══════════════════════════════════════════════════════════════════
+
+📍 LOCALIZAÇÃO:
+C:\Users\pvpze\Desktop\injetavel\build\Release\
+
+═══════════════════════════════════════════════════════════════════
