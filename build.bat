@@ -44,6 +44,7 @@ echo.
 echo [+] Build successful!
 echo [*] Output files:
 echo     - build\injector.exe
+echo     - build\auto_injector.exe  
 echo     - build\client.dll
 echo.
 echo [!] IMPORTANT: Run injector.exe as Administrator!
