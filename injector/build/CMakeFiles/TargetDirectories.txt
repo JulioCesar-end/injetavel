@@ -1,3 +1,0 @@
-C:/Users/pvpze/Desktop/injetavel/injector/build/CMakeFiles/Injector.dir
-C:/Users/pvpze/Desktop/injetavel/injector/build/CMakeFiles/edit_cache.dir
-C:/Users/pvpze/Desktop/injetavel/injector/build/CMakeFiles/rebuild_cache.dir

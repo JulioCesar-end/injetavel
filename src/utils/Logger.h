@@ -1,27 +1,23 @@
 #pragma once
-#include <cstdio>
-#include <cstdarg>
-#include <Windows.h>
+#include <string>
+#include <fstream>
+#include <mutex>
 
-namespace Logger {
+enum class LogLevel {
+    Info,
+    Warning,
+    Error
+};
 
-    inline void CreateConsole() {
-        ::AllocConsole();
-        FILE* f = nullptr;
-        freopen_s(&f, "CONOUT$", "w", stdout);
-        freopen_s(&f, "CONOUT$", "w", stderr);
-    }
+class Logger {
+public:
+    static void Init(const std::string& filename);
+    static void Log(LogLevel level, const std::string& message);
+    static void Shutdown();
 
-    inline void Log(const char* fmt, ...) {
-        char buf[512];
-        va_list args;
-        va_start(args, fmt);
-        vsnprintf(buf, sizeof(buf), fmt, args);
-        va_end(args);
-
-        printf("%s\n", buf);
-        OutputDebugStringA(buf);
-        OutputDebugStringA("\n");
-    }
-
-}
+private:
+    static std::ofstream s_LogFile;
+    static std::mutex s_Mutex;
+    static std::string GetTimestamp();
+    static std::string LevelToString(LogLevel level);
+};

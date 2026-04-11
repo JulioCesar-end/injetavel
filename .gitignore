@@ -1,0 +1,36 @@
+# Build artifacts
+build/
+*.dll
+*.exe
+*.log
+*.obj
+*.lib
+*.exp
+*.pdb
+
+# IDE
+.vs/
+.vscode/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
