@@ -1,8 +1,0 @@
-{
-	"InstallScripts" : 
-	[
-		"C:/Users/pvpze/Desktop/injetavel/build/cmake_install.cmake",
-		"C:/Users/pvpze/Desktop/injetavel/build/deps/minhook/cmake_install.cmake"
-	],
-	"Parallel" : false
-}

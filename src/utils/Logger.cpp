@@ -24,14 +24,6 @@ void Logger::Log(LogLevel level, const std::string& message) {
     s_LogFile.flush();
 }
 
-void Logger::Shutdown() {
-    std::lock_guard<std::mutex> lock(s_Mutex);
-    if (s_LogFile.is_open()) {
-        s_LogFile << "=== Session ended at " << GetTimestamp() << " ===\n\n";
-        s_LogFile.close();
-    }
-}
-
 std::string Logger::GetTimestamp() {
     auto now = std::chrono::system_clock::now();
     auto time = std::chrono::system_clock::to_time_t(now);

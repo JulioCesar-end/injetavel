@@ -3,6 +3,8 @@
 #include <Psapi.h>
 #include <algorithm>
 #include <cctype>
+#include <winternl.h>
+#include <vector>
 
 ProcessDetector::ProcessDetector() {
     EnableDebugPrivilege();
@@ -179,23 +181,66 @@ std::string ProcessDetector::GetProcessCommandLine(DWORD pid) {
     HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid);
     if (!hProcess) return "";
     
-    // Try to get command line using WMI approach
     std::string cmdLine;
     
-    // Alternative: Check process modules for Lunar Client indicators
-    HMODULE hMods[1024];
-    DWORD cbNeeded;
+    // Try to read command line from PEB (Process Environment Block)
+    PROCESS_BASIC_INFORMATION pbi;
+    typedef NTSTATUS(WINAPI* NtQueryInformationProcessPtr)(HANDLE, PROCESSINFOCLASS, PVOID, ULONG, PULONG);
     
-    if (EnumProcessModules(hProcess, hMods, sizeof(hMods), &cbNeeded)) {
-        for (unsigned int i = 0; i < (cbNeeded / sizeof(HMODULE)); i++) {
-            char szModName[MAX_PATH];
-            if (GetModuleFileNameExA(hProcess, hMods[i], szModName, sizeof(szModName))) {
-                std::string modName = szModName;
-                std::transform(modName.begin(), modName.end(), modName.begin(), ::tolower);
+    HMODULE ntdll = GetModuleHandleA("ntdll.dll");
+    if (ntdll) {
+        NtQueryInformationProcessPtr NtQueryInformationProcess = 
+            (NtQueryInformationProcessPtr)GetProcAddress(ntdll, "NtQueryInformationProcess");
+        
+        if (NtQueryInformationProcess && 
+            NtQueryInformationProcess(hProcess, ProcessBasicInformation, &pbi, sizeof(pbi), nullptr) == 0) {
+            
+            // Read PEB
+            PEB peb;
+            SIZE_T bytesRead;
+            if (ReadProcessMemory(hProcess, pbi.PebBaseAddress, &peb, sizeof(peb), &bytesRead)) {
                 
-                if (modName.find("lunar") != std::string::npos) {
-                    cmdLine = "lunar-detected-via-modules";
-                    break;
+                // Read RTL_USER_PROCESS_PARAMETERS
+                RTL_USER_PROCESS_PARAMETERS params;
+                if (ReadProcessMemory(hProcess, peb.ProcessParameters, &params, sizeof(params), &bytesRead)) {
+                    
+                    // Read command line string
+                    if (params.CommandLine.Length > 0 && params.CommandLine.Length < 32768) {
+                        std::vector<wchar_t> buffer(params.CommandLine.Length / sizeof(wchar_t) + 1);
+                        if (ReadProcessMemory(hProcess, params.CommandLine.Buffer, buffer.data(), 
+                                            params.CommandLine.Length, &bytesRead)) {
+                            buffer[params.CommandLine.Length / sizeof(wchar_t)] = L'\0';
+                            
+                            // Convert to narrow string
+                            int size = WideCharToMultiByte(CP_UTF8, 0, buffer.data(), -1, nullptr, 0, nullptr, nullptr);
+                            if (size > 0) {
+                                std::vector<char> narrowBuffer(size);
+                                WideCharToMultiByte(CP_UTF8, 0, buffer.data(), -1, narrowBuffer.data(), size, nullptr, nullptr);
+                                cmdLine = narrowBuffer.data();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // Fallback: Check process modules for client indicators if command line reading failed
+    if (cmdLine.empty()) {
+        HMODULE hMods[1024];
+        DWORD cbNeeded;
+        
+        if (EnumProcessModules(hProcess, hMods, sizeof(hMods), &cbNeeded)) {
+            for (unsigned int i = 0; i < (cbNeeded / sizeof(HMODULE)); i++) {
+                char szModName[MAX_PATH];
+                if (GetModuleFileNameExA(hProcess, hMods[i], szModName, sizeof(szModName))) {
+                    std::string modName = szModName;
+                    std::transform(modName.begin(), modName.end(), modName.begin(), ::tolower);
+                    
+                    if (modName.find("lunar") != std::string::npos) {
+                        cmdLine = "lunar-detected-via-modules";
+                        break;
+                    }
                 }
             }
         }

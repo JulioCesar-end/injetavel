@@ -13,7 +13,6 @@ class Logger {
 public:
     static void Init(const std::string& filename);
     static void Log(LogLevel level, const std::string& message);
-    static void Shutdown();
 
 private:
     static std::ofstream s_LogFile;
