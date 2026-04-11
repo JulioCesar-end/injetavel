@@ -8,11 +8,7 @@
 #include <set>
 #include <Windows.h>
 
-// Hide console window for standalone exe
-void HideConsole() {
-    HWND hwnd = GetConsoleWindow();
-    ShowWindow(hwnd, SW_HIDE);
-}
+
 
 // Show console window
 void ShowConsole() {

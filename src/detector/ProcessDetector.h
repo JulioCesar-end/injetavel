@@ -16,7 +16,7 @@ public:
 
 private:
     bool IsMinecraftClient(DWORD pid, ClientInfo& outInfo);
-    bool IsLunarClientJava(DWORD pid, const std::string& processPath);
+
     std::string GetProcessName(HANDLE hProcess);
     std::string GetModulePath(HANDLE hProcess);
     std::string GetProcessCommandLine(DWORD pid);

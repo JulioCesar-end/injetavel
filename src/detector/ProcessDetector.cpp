@@ -173,44 +173,7 @@ std::string ProcessDetector::GetModulePath(HANDLE hProcess) {
     return "";
 }
 
-bool ProcessDetector::IsLunarClientJava(DWORD pid, const std::string& processPath) {
-    // First check window title - most reliable method
-    std::string windowTitle = GetWindowTitle(pid);
-    std::string lowerTitle = windowTitle;
-    std::transform(lowerTitle.begin(), lowerTitle.end(), lowerTitle.begin(), ::tolower);
-    
-    // Check for Lunar Client in window title
-    if (lowerTitle.find("lunar client") != std::string::npos ||
-        lowerTitle.find("lunarclient") != std::string::npos) {
-        Logger::Log(LogLevel::Info, "[LUNAR] Detected via window title: " + windowTitle);
-        return true;
-    }
-    
-    // Check if process path contains Lunar Client directory
-    std::string lowerPath = processPath;
-    std::transform(lowerPath.begin(), lowerPath.end(), lowerPath.begin(), ::tolower);
-    
-    if (lowerPath.find("lunar") != std::string::npos ||
-        lowerPath.find("lunarclient") != std::string::npos) {
-        Logger::Log(LogLevel::Info, "[LUNAR] Detected via process path: " + processPath);
-        return true;
-    }
-    
-    // Check command line for Lunar Client indicators
-    std::string cmdLine = GetProcessCommandLine(pid);
-    std::string lowerCmdLine = cmdLine;
-    std::transform(lowerCmdLine.begin(), lowerCmdLine.end(), lowerCmdLine.begin(), ::tolower);
-    
-    if (lowerCmdLine.find("lunar") != std::string::npos ||
-        lowerCmdLine.find("lunarclient") != std::string::npos ||
-        lowerCmdLine.find("com.moonsworth") != std::string::npos ||
-        lowerCmdLine.find("lunar-prod") != std::string::npos) {
-        Logger::Log(LogLevel::Info, "[LUNAR] Detected via command line");
-        return true;
-    }
-    
-    return false;
-}
+
 
 std::string ProcessDetector::GetProcessCommandLine(DWORD pid) {
     HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid);
