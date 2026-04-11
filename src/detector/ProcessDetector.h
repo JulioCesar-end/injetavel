@@ -20,6 +20,7 @@ private:
     std::string GetProcessName(HANDLE hProcess);
     std::string GetModulePath(HANDLE hProcess);
     std::string GetProcessCommandLine(DWORD pid);
+    std::string GetWindowTitle(DWORD pid);
     bool EnableDebugPrivilege();
 
     std::vector<std::string> m_JavaProcesses = {

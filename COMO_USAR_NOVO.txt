@@ -1,0 +1,80 @@
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║              NOVO SISTEMA - AUTO-INJECTOR                      ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+🎯 O QUE MUDOU:
+
+✅ Detecta javaw.exe no Task Manager
+✅ Verifica o NOME DA JANELA para confirmar Lunar Client
+✅ Loop automático a cada 5 segundos
+✅ Não precisa executar o .exe novamente
+
+🔍 COMO FUNCIONA:
+
+1. Procura processos "javaw.exe" no Task Manager
+2. Para cada javaw.exe encontrado:
+   - Pega o nome da janela (título)
+   - Verifica se contém "Lunar Client"
+   - Se sim, injeta automaticamente
+
+3. Fica em loop infinito verificando a cada 5 segundos
+4. Injeta automaticamente quando detectar novo processo
+
+🚀 COMO USAR:
+
+1. Execute como ADMINISTRADOR: auto_injector.bat
+2. Deixe rodando em segundo plano
+3. Abra o Lunar Client quando quiser
+4. O injetor detecta e injeta automaticamente
+
+⚠️ IMPORTANTE:
+
+- Execute SEMPRE como Administrador
+- Deixe o injetor rodando ANTES de abrir o Lunar Client
+- O injetor fica monitorando continuamente
+- Para parar: Ctrl+C ou feche a janela
+
+📊 EXEMPLO DE USO:
+
+=================================
+  Auto-Injector - Lunar Client
+=================================
+
+[*] Monitoring for Minecraft clients...
+[*] Checking every 5 seconds
+[*] Press Ctrl+C to exit
+
+[+] Found new client: Lunar Client (Java) (PID: 12345)
+[*] Injecting...
+[+] SUCCESS! Injected into Lunar Client (Java)
+
+[*] Process 12345 has exited. Removing from tracking.
+
+[+] Found new client: Lunar Client (Java) (PID: 67890)
+[*] Injecting...
+[+] SUCCESS! Injected into Lunar Client (Java)
+
+🎯 VANTAGENS:
+
+✅ Não precisa executar o injetor toda vez
+✅ Detecta automaticamente quando você abre o Lunar Client
+✅ Verifica o nome da janela (mais preciso)
+✅ Remove processos que fecharam da lista
+✅ Funciona com múltiplas instâncias
+
+🔧 ARQUIVOS:
+
+📄 auto_injector.bat     - Script principal
+📄 build/Release/injector.exe - Injetor (73 KB)
+📄 build/Release/client.dll   - DLL (56 KB)
+
+═══════════════════════════════════════════════════════════════════
+
+TESTE AGORA:
+1. Execute: auto_injector.bat (como Admin)
+2. Abra o Lunar Client
+3. Veja a injeção automática!
+
+═══════════════════════════════════════════════════════════════════

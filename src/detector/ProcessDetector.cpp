@@ -143,16 +143,15 @@ std::string ProcessDetector::GetModulePath(HANDLE hProcess) {
 }
 
 bool ProcessDetector::IsLunarClientJava(DWORD pid, const std::string& processPath) {
-    // Check command line for Lunar Client indicators
-    std::string cmdLine = GetProcessCommandLine(pid);
-    std::string lowerCmdLine = cmdLine;
-    std::transform(lowerCmdLine.begin(), lowerCmdLine.end(), lowerCmdLine.begin(), ::tolower);
+    // First check window title - most reliable method
+    std::string windowTitle = GetWindowTitle(pid);
+    std::string lowerTitle = windowTitle;
+    std::transform(lowerTitle.begin(), lowerTitle.end(), lowerTitle.begin(), ::tolower);
     
-    // Lunar Client specific indicators in command line
-    if (lowerCmdLine.find("lunar") != std::string::npos ||
-        lowerCmdLine.find("lunarclient") != std::string::npos ||
-        lowerCmdLine.find("com.moonsworth") != std::string::npos ||
-        lowerCmdLine.find("lunar-prod") != std::string::npos) {
+    // Check for Lunar Client in window title
+    if (lowerTitle.find("lunar client") != std::string::npos ||
+        lowerTitle.find("lunarclient") != std::string::npos) {
+        Logger::Log(LogLevel::Info, "[LUNAR] Detected via window title: " + windowTitle);
         return true;
     }
     
@@ -162,6 +161,20 @@ bool ProcessDetector::IsLunarClientJava(DWORD pid, const std::string& processPat
     
     if (lowerPath.find("lunar") != std::string::npos ||
         lowerPath.find("lunarclient") != std::string::npos) {
+        Logger::Log(LogLevel::Info, "[LUNAR] Detected via process path: " + processPath);
+        return true;
+    }
+    
+    // Check command line for Lunar Client indicators
+    std::string cmdLine = GetProcessCommandLine(pid);
+    std::string lowerCmdLine = cmdLine;
+    std::transform(lowerCmdLine.begin(), lowerCmdLine.end(), lowerCmdLine.begin(), ::tolower);
+    
+    if (lowerCmdLine.find("lunar") != std::string::npos ||
+        lowerCmdLine.find("lunarclient") != std::string::npos ||
+        lowerCmdLine.find("com.moonsworth") != std::string::npos ||
+        lowerCmdLine.find("lunar-prod") != std::string::npos) {
+        Logger::Log(LogLevel::Info, "[LUNAR] Detected via command line");
         return true;
     }
     
@@ -196,4 +209,28 @@ std::string ProcessDetector::GetProcessCommandLine(DWORD pid) {
     
     CloseHandle(hProcess);
     return cmdLine;
+}
+
+std::string ProcessDetector::GetWindowTitle(DWORD pid) {
+    struct WindowData {
+        DWORD pid;
+        std::string title;
+    } data = { pid, "" };
+    
+    EnumWindows([](HWND hwnd, LPARAM lParam) -> BOOL {
+        WindowData* pData = reinterpret_cast<WindowData*>(lParam);
+        DWORD windowPid;
+        GetWindowThreadProcessId(hwnd, &windowPid);
+        
+        if (windowPid == pData->pid && IsWindowVisible(hwnd)) {
+            char title[256];
+            if (GetWindowTextA(hwnd, title, sizeof(title)) > 0) {
+                pData->title = std::string(title);
+                return FALSE; // Found it, stop enumeration
+            }
+        }
+        return TRUE; // Continue enumeration
+    }, reinterpret_cast<LPARAM>(&data));
+    
+    return data.title;
 }
