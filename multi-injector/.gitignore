@@ -1,0 +1,14 @@
+build/
+*.dll
+*.exe
+*.log
+*.obj
+*.lib
+*.exp
+*.pdb
+.vs/
+.vscode/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile

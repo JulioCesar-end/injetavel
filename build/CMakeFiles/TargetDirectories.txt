@@ -1,0 +1,12 @@
+C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/MinecraftBase.dir
+C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/edit_cache.dir
+C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/rebuild_cache.dir
+C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/list_install_components.dir
+C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/install.dir
+C:/Users/pvpze/Desktop/injetavel/build/CMakeFiles/install/local.dir
+C:/Users/pvpze/Desktop/injetavel/build/deps/minhook/CMakeFiles/minhook.dir
+C:/Users/pvpze/Desktop/injetavel/build/deps/minhook/CMakeFiles/edit_cache.dir
+C:/Users/pvpze/Desktop/injetavel/build/deps/minhook/CMakeFiles/rebuild_cache.dir
+C:/Users/pvpze/Desktop/injetavel/build/deps/minhook/CMakeFiles/list_install_components.dir
+C:/Users/pvpze/Desktop/injetavel/build/deps/minhook/CMakeFiles/install.dir
+C:/Users/pvpze/Desktop/injetavel/build/deps/minhook/CMakeFiles/install/local.dir
